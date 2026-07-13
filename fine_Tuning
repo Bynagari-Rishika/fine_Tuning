@@ -1,0 +1,119 @@
+import pandas as pd
+
+data = [
+    {"Question": "How do I apply for an Aadhaar card?", "Answer": "Visit the nearest Aadhaar Enrollment Center with valid identity and address proof."},
+    {"Question": "How can I update my Aadhaar address?", "Answer": "You can update it online or visit an Aadhaar Enrollment Center with address proof."},
+    {"Question": "How do I download my Aadhaar card?", "Answer": "Download the e-Aadhaar from the official UIDAI website using your Aadhaar number or enrollment ID."},
+    {"Question": "How can I apply for a PAN card?", "Answer": "Apply online or through an authorized PAN service center with the required documents."},
+    {"Question": "How do I link Aadhaar with PAN?", "Answer": "Log in to the Income Tax portal and complete the Aadhaar-PAN linking process."},
+    {"Question": "How do I apply for a passport?", "Answer": "Register on the Passport Seva Portal, fill out the application, pay the fee, and book an appointment."},
+    {"Question": "How can I renew my passport?", "Answer": "Submit an online renewal application through the Passport Seva Portal."},
+    {"Question": "How do I apply for a voter ID?", "Answer": "Apply online through the Election Commission portal or visit your local election office."},
+    {"Question": "How can I check my voter ID status?", "Answer": "Check the application status on the Election Commission website using your reference number."},
+    {"Question": "How do I apply for a driving license?", "Answer": "Apply online through the state transport portal and complete the required driving tests."},
+    {"Question": "How do I renew my driving license?", "Answer": "Submit a renewal application online or at the Regional Transport Office (RTO)."},
+    {"Question": "How can I register a vehicle?", "Answer": "Visit the RTO with the required documents and pay the registration fee."},
+    {"Question": "How do I pay traffic fines?", "Answer": "Pay online through the state traffic police or transport department portal."},
+    {"Question": "How do I apply for a birth certificate?", "Answer": "Apply at the municipal office or online through the local government portal."},
+    {"Question": "How do I get a death certificate?", "Answer": "Apply through the municipal office where the death was registered."},
+    {"Question": "How can I apply for a marriage certificate?", "Answer": "Submit an application with supporting documents to the local registrar."},
+    {"Question": "How do I obtain an income certificate?", "Answer": "Apply through the MeeSeva or state citizen service portal."},
+    {"Question": "How can I apply for a caste certificate?", "Answer": "Submit the application online or at the local revenue office."},
+    {"Question": "How do I apply for a residence certificate?", "Answer": "Visit the local revenue office or apply online through the state portal."},
+    {"Question": "How do I apply for a ration card?", "Answer": "Submit an application through the food and civil supplies department."},
+    {"Question": "How can I check my ration card status?", "Answer": "Use your application number on the state food department website."},
+    {"Question": "How do I apply for a gas subsidy?", "Answer": "Link your Aadhaar with your LPG connection and bank account."},
+    {"Question": "How do I open a Jan Dhan account?", "Answer": "Visit a participating bank with Aadhaar and other required documents."},
+    {"Question": "What is PM-Kisan?", "Answer": "PM-Kisan provides financial assistance to eligible farmers."},
+    {"Question": "How do I apply for PM-Kisan?", "Answer": "Register through the PM-Kisan portal or local agriculture office."},
+    {"Question": "What is Ayushman Bharat?", "Answer": "It is a government health insurance scheme for eligible families."},
+    {"Question": "How do I apply for Ayushman Bharat?", "Answer": "Check eligibility and register through the official portal or hospital."},
+    {"Question": "How do I check my Ayushman card status?", "Answer": "Visit the official Ayushman Bharat website and enter your details."},
+    {"Question": "What is MNREGA?", "Answer": "MNREGA guarantees wage employment in rural areas."},
+    {"Question": "How do I apply for MNREGA?", "Answer": "Register at your local Gram Panchayat office."},
+    {"Question": "How do I apply for an old-age pension?", "Answer": "Apply through the social welfare department with age proof."},
+    {"Question": "How do I apply for a widow pension?", "Answer": "Submit an application to the social welfare department."},
+    {"Question": "How do I apply for a disability pension?", "Answer": "Visit the welfare office with disability certification."},
+    {"Question": "How do I pay electricity bills online?", "Answer": "Use the electricity board website or approved payment apps."},
+    {"Question": "How do I pay water bills online?", "Answer": "Visit the local municipal website or payment portal."},
+    {"Question": "How do I file an RTI application?", "Answer": "Submit the application through the RTI online portal."},
+    {"Question": "What is RTI?", "Answer": "RTI allows citizens to request information from public authorities."},
+    {"Question": "How do I lodge a police complaint online?", "Answer": "Visit your state police website and submit the complaint."},
+    {"Question": "How do I report cybercrime?", "Answer": "Report it through the National Cyber Crime Reporting Portal."},
+    {"Question": "How do I apply for an EWS certificate?", "Answer": "Apply through the revenue department with required documents."},
+    {"Question": "How do I check land records?", "Answer": "Visit your state's online land records portal."},
+    {"Question": "How do I pay property tax?", "Answer": "Use your municipal corporation's online payment service."},
+    {"Question": "How do I apply for a trade license?", "Answer": "Submit an application to the local municipal authority."},
+    {"Question": "How do I register a business?", "Answer": "Register through the Ministry of Corporate Affairs portal."},
+    {"Question": "How do I apply for GST registration?", "Answer": "Register through the GST portal."},
+    {"Question": "How do I file income tax returns?", "Answer": "Log in to the Income Tax portal and submit your return."},
+    {"Question": "How do I check my tax refund status?", "Answer": "Check the status on the Income Tax portal."},
+    {"Question": "How do I apply for scholarships?", "Answer": "Visit the National Scholarship Portal."},
+    {"Question": "How do I check scholarship status?", "Answer": "Log in to the scholarship portal using your application ID."},
+    {"Question": "How do I apply for a domicile certificate?", "Answer": "Apply through the revenue department."}
+]
+
+# Generate placeholder questions up to 100
+for i in range(len(data) + 1, 101):
+    data.append({
+        "Question": f"Government service question {i}?",
+        "Answer": f"This is the answer for government service question {i}."
+    })
+
+# Create DataFrame
+df = pd.DataFrame(data)
+df.to_json("train_data.json",orient="records",indent=4)
+#load out custom dataset
+dataset=load_dataset("json",data_files="train_data.json")
+print(dataset)
+#data preprocessing formating
+def formatting(data):
+  return {"text":f"Question: {data['Question']} Answer:{data['Answer']}"}
+dataset=dataset['train'].map(formatting)
+print(dataset)
+#tokenization
+tokenizer = AutoTokenizer.from_pretrained(model_name)
+tokenizer.pad_token=tokenizer.eos_token
+def tokenize(prompt):
+  result=tokenizer(prompt['text'],padding="max_length",truncation=True,max_length=128)
+  result['labeks']=result["input_ids"].copy()
+  return result
+dataset=dataset.map(tokenize)
+print(dataset)
+config=LoraConfig(
+    r=8,
+    lora_alpha=16,
+    target_modules=["q_proj","v_proj"],
+    bias="none",
+    task_type="CAUSAL_LM"
+)
+model=get_peft_model(model,config)
+print(model.print_trainable_parameters())
+#Data collector
+data_collator=DataCollatorForLanguageModeling(tokenizer,mlm=False)
+#training arguments
+training_args=TrainingArguments(
+    output_dir="./outputs",
+    num_train_epochs=5,
+    per_device_train_batch_size=1,
+    learning_rate=2e-4,
+    logging_steps=1,
+    save_strategy="steps",
+    fp16=True
+)
+#train the model with custom dataset  
+trainer=Trainer(
+    model=model, args=training_args,
+    train_dataset=dataset, data_collator=data_collator
+)
+trainer.train()
+device = next(model.parameters()).device
+prompt = """
+Question :
+How do I apply for an Aadhaar card?
+Answer :
+"""
+inputs = tokenizer(prompt, return_tensors = "pt")
+inputs = {key: value.to(device) for key, value in inputs.items()}
+outputs = model.generate(**inputs, max_new_tokens = 100)
+print(tokenizer.decode(outputs[0], skip_special_tokens = True))
